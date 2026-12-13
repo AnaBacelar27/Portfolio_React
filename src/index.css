@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-creme text-cafe font-sans antialiased; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-cafe; }
+}
+
+@layer components {
+  /* folha de caderno pautada */
+  .pautado {
+    background-color: #F4F0DE;
+    background-image: repeating-linear-gradient(to bottom, transparent 0 46px, #8FA6E0 46px 48px);
+  }
+  /* textura de papel/ruído leve */
+  .granulado::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .18; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  }
+  .ceu-nuvens {
+    background:
+      radial-gradient(ellipse 18% 10% at 15% 30%, #fff9 60%, transparent 62%),
+      radial-gradient(ellipse 22% 12% at 60% 18%, #fffa 55%, transparent 60%),
+      radial-gradient(ellipse 16% 9% at 40% 70%, #fff8 55%, transparent 60%),
+      radial-gradient(ellipse 25% 14% at 85% 60%, #fff9 55%, transparent 60%),
+      radial-gradient(ellipse 14% 8% at 8% 85%, #fff8 55%, transparent 60%),
+      linear-gradient(#8DB6D2, #B6D2E3);
+  }
+  /* barra de rolagem estilo Windows 95 (Chrome, Edge, Safari) */
+  .rolagem-95::-webkit-scrollbar { width: 16px; background: #DFDFDF; }
+  .rolagem-95::-webkit-scrollbar-thumb { background: #C0C0C0; border: 2px solid; border-color: #fff #404040 #404040 #fff; }
+  /* camadas da foto do topo que acompanham o mouse */
+  .camada { transition: translate .5s ease-out; }
+  .janela-95 { @apply bg-[#C0C0C0] border-2 border-t-white border-l-white border-r-[#404040] border-b-[#404040] shadow-[4px_4px_0_#0003]; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
