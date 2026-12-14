@@ -1,23 +1,27 @@
 # Meu Portfólio 2026 · Ana Beatriz Bacelar
 
-Portfólio pessoal (sem API) feito com **React 19, Vite, Tailwind CSS 3 e React Router 7**, a partir do arquivo do Figma **"Tech X - Ana Beatriz Bacelar"** (página *Portfolio*), seguindo as telas e as interações do protótipo.
+Portfólio pessoal (sem API) feito com **React 19, Vite e Tailwind CSS 4**, a partir do arquivo do Figma **"Tech X - Ana Beatriz Bacelar"** (página *Portfolio*), seguindo as telas e as interações do protótipo.
 
-A documentação técnica completa (arquitetura, componentes, hooks, animações e como editar o conteúdo) está em **[DOCUMENTACAO.md](DOCUMENTACAO.md)**.
+O código segue o que foi visto em aula: componentes em `function` com `export default` no fim, props desestruturadas, componentes sem estado (stateless) para o que só mostra dados e `useState` para o que muda na tela (projeto aberto, peça ampliada, abertura e posição do mouse).
+
+A documentação técnica completa (arquitetura, componentes, estado, animações e como editar o conteúdo) está em **[DOCUMENTACAO.md](DOCUMENTACAO.md)**.
 
 ## Telas
 
-| Rota | Tela do Figma |
+O site tem duas telas. Qual delas aparece é decidido pelo estado `projetoAberto` do `App`.
+
+| Tela | Conteúdo (Figma) |
 | --- | --- |
-| `/` | **main**: "Meu Portfolio 2026", "Quem eu sou", "Minhas skills", "Meus projetos" e "Vamos construir juntos?" |
-| `/projetos/oxycamp` | **oxycamp**: perfil, pins, ícones, stickers, banner, flyer e carrossel |
-| `/projetos/seeds` | **seeds**: marca, crachá, material da feira do empreendedor e post do processo seletivo |
-| `/projetos/zelo` | **zelo**: cartão de visitas e apresentação de pitch |
+| Página principal | **main**: "Meu Portfolio 2026", "Quem eu sou", "Minhas skills", "Meus projetos" e "Vamos construir juntos?" |
+| Projeto Oxycamp | **oxycamp**: perfil, pins, ícones, stickers, banner, flyer e carrossel |
+| Projeto Seeds | **seeds**: marca, crachá, material da feira do empreendedor e post do processo seletivo |
+| Projeto Zelo | **zelo**: cartão de visitas e apresentação de pitch |
 
 ## Interações
 
 - **Menu em pílula** (intro · skills · projetos · cta): rola suavemente até cada seção.
 - **Foto do topo**: a mancha cresce, a foto sobe de trás dela e as estrelas giram até o lugar; depois as camadas acompanham o mouse (efeito de profundidade).
-- **Entrada ao rolar**: títulos, fotos e componentes chegam deslizando do lado em que ficam (esquerda ou direita); o título final, centralizado, sobe de baixo.
+- **Entrada ao rolar**: títulos, fotos e componentes chegam deslizando do lado em que ficam (esquerda ou direita) conforme a página rola; o título final, centralizado, sobe de baixo. É feito só com CSS (`animation-timeline: view()`).
 - **Janela do Paint**: traz a bio, invade a seção de skills como no protótipo e rola só por dentro.
 - **Hard skills**: em repouso o cartão mostra só o logo; com o mouse em cima ele se endireita e mostra a porcentagem e a barra (no celular, com um toque).
 - **Soft skills**: bilhetes coloridos com fita.
@@ -44,11 +48,9 @@ npm run dev
 | `npm run preview` | serve o build localmente |
 | `npm run lint` | verifica o código com o oxlint |
 
-Ao mudar o `tailwind.config.js` com o `npm run dev` rodando, reinicie o servidor.
-
 ## Deploy
 
-`vercel.json` (Vercel) e `public/_redirects` (Netlify) já mandam todas as rotas para o `index.html`, então abrir `/projetos/seeds` direto pelo link funciona.
+Como o site é uma página só (as telas trocam pelo estado, sem rotas na URL), basta publicar a pasta `dist/` gerada pelo `npm run build` na Vercel ou na Netlify, sem configuração extra.
 
 ## Imagens
 

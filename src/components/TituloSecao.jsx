@@ -1,27 +1,23 @@
-import useEntrada from '../hooks/useEntrada'
+// De onde o título chega. As classes ficam escritas por inteiro
+// para o Tailwind encontrá-las (entra-... estão no index.css).
+const entradas = {
+  esquerda: 'entra-esquerda',
+  direita: 'entra-direita',
+  baixo: 'entra-baixo',
+}
 
-/**
- * Título de seção no padrão do Figma: palavra pesada em caixa alta + palavra cursiva por cima.
- * Entra deslizando quando aparece na tela (ver `useEntrada`).
- *
- * @param {object} props
- * @param {string} [props.id] id do <h2> (usado pelo aria-labelledby da seção).
- * @param {string} props.forte Palavra em caixa alta.
- * @param {string} props.cursiva Palavra cursiva sobreposta (lida pelo leitor de tela via sr-only).
- * @param {string} [props.className] Classes extras do <h2> (tamanho, margem).
- * @param {string} [props.cursivaClassName] Classes extras da palavra cursiva (posição, tamanho).
- * @param {'esquerda' | 'direita' | 'baixo'} [props.lado='esquerda'] De onde o título chega.
- */
-export default function TituloSecao({ id, forte, cursiva, className, cursivaClassName, lado = 'esquerda' }) {
-  const [ref, entrada] = useEntrada(lado, 0.5)
-
+// Título de seção no padrão do Figma: palavra pesada em caixa alta + palavra
+// cursiva por cima. A cursiva é lida pelo leitor de tela pelo sr-only.
+function TituloSecao({ id, forte, cursiva, className, cursivaClassName, lado = 'esquerda' }) {
   return (
-    <h2 ref={ref} id={id} className={`relative inline-block font-display uppercase leading-none tracking-tight text-cafe ${entrada} ${className}`}>
+    <h2 id={id} className={`relative inline-block font-display leading-none tracking-tight text-cafe uppercase ${entradas[lado]} ${className}`}>
       {forte}
-      <span aria-hidden="true" className={`pointer-events-none absolute left-1/3 top-1/2 font-script normal-case tracking-normal text-musgo ${cursivaClassName}`}>
+      <span aria-hidden="true" className={`pointer-events-none absolute top-1/2 left-1/3 font-script tracking-normal text-musgo normal-case ${cursivaClassName}`}>
         {cursiva}
       </span>
       <span className="sr-only"> {cursiva}</span>
     </h2>
   )
 }
+
+export default TituloSecao

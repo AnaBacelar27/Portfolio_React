@@ -1,5 +1,4 @@
-import useEntrada from '../hooks/useEntrada'
-import { contatos } from '../data/conteudo'
+import { contatos } from '../data/conteudo.js'
 
 // Ícones dos contatos (Bootstrap Icons / Octicons, viewBox 0 0 16 16), pelo nome em `contatos`.
 const icones = {
@@ -8,20 +7,14 @@ const icones = {
   Email: 'M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z',
 }
 
-/**
- * Seção final "Vamos construir juntos?" e rodapé.
- * - aviso "Achievement Made! The End?" chega da esquerda;
- * - o título, centralizado, sobe de baixo;
- * - rodapé com os links de `contatos` (links externos abrem em nova aba).
- */
-export default function Cta() {
-  const [avisoRef, entradaAviso] = useEntrada('esquerda')
-  const [tituloRef, entrada] = useEntrada('baixo', 0.5)
-
+// Seção final "Vamos construir juntos?" e rodapé (sem estado).
+// O aviso "Achievement Made! The End?" chega da esquerda e o título sobe de baixo.
+// Rodapé com os links de contatos (links externos abrem em nova aba).
+function Cta() {
   return (
-    <section id="cta" aria-labelledby="titulo-cta" className="granulado relative flex min-h-[90svh] items-center justify-center overflow-hidden bg-folha px-6 pb-36 pt-24">
+    <section id="cta" aria-labelledby="titulo-cta" className="granulado relative flex min-h-[90svh] items-center justify-center overflow-clip bg-folha px-6 pb-36 pt-24">
       {/* "conquista" que desliza quando a seção aparece */}
-      <div ref={avisoRef} role="status" className={`${entradaAviso} absolute left-4 top-10 flex items-center gap-3 rounded border-2 border-[#555] bg-[#212121] px-4 py-2 font-pixel text-xl leading-5 shadow-lg`}>
+      <div role="status" className="entra-esquerda absolute left-4 top-10 flex items-center gap-3 rounded border-2 border-[#555] bg-[#212121] px-4 py-2 font-pixel text-xl leading-5 shadow-lg">
         <span aria-hidden="true" className="text-2xl">🎓</span>
         <span>
           <span className="block text-[#FFFF55]">Achievement Made!</span>
@@ -29,7 +22,7 @@ export default function Cta() {
         </span>
       </div>
 
-      <h2 ref={tituloRef} id="titulo-cta" className={`relative text-left ${entrada}`}>
+      <h2 id="titulo-cta" className="relative text-left entra-baixo">
         <span className="block font-serif text-6xl text-creme/90 md:text-8xl">Vamos</span>
         <span className="block font-display text-6xl leading-[.9] text-cafe md:text-[130px]">CONS</span>
         <span aria-hidden="true" className="absolute right-[-12%] top-[46%] font-script text-6xl text-creme/90 md:text-9xl">Juntos?</span>
@@ -58,3 +51,5 @@ export default function Cta() {
     </section>
   )
 }
+
+export default Cta

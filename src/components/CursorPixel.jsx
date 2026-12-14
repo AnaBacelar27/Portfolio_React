@@ -18,12 +18,9 @@ const linhas = [
   '......XX...',
 ]
 
-/**
- * Cursor em pixel art (decoração da seção "Quem eu sou").
- * Cada letra de `linhas` vira um quadradinho de 1×1 no SVG.
- * @param {{ className?: string }} props
- */
-export default function CursorPixel({ className }) {
+// Cursor em pixel art (decoração da seção "Quem eu sou").
+// Cada letra de linhas vira um quadradinho de 1×1 no SVG.
+function CursorPixel({ className }) {
   return (
     <svg viewBox="0 0 11 16" aria-hidden="true" className={className} shapeRendering="crispEdges">
       {linhas.flatMap((linha, y) =>
@@ -34,3 +31,5 @@ export default function CursorPixel({ className }) {
     </svg>
   )
 }
+
+export default CursorPixel

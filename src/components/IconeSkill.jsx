@@ -1,14 +1,9 @@
 // Forma de uma das "cobras" do logo do Python (a outra é a mesma girada 180°).
 const cobra = 'M24 4c-10 0-9.4 4.3-9.4 4.3V13h9.6v1.4H10.8S4 13.6 4 24s5.9 10 5.9 10h3.5v-4.8s-.2-5.9 5.8-5.9h9.7s5.6.1 5.6-5.4V9.4S35.3 4 24 4zm-5.4 3.2a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z'
 
-/**
- * Logos simplificados das ferramentas, em SVG próprio (sem arquivos de imagem).
- * @param {object} props
- * @param {'figma'|'photoshop'|'html'|'css'|'js'|'react'|'python'} props.nome Qual logo desenhar.
- * @param {string} [props.className]
- * @returns {JSX.Element | null} null se o nome não for conhecido.
- */
-export default function IconeSkill({ nome, className }) {
+// Logos simplificados das ferramentas, em SVG próprio (sem arquivos de imagem).
+// Devolve null se o nome não for conhecido.
+function IconeSkill({ nome, className }) {
   switch (nome) {
     case 'figma':
       return (
@@ -68,3 +63,5 @@ export default function IconeSkill({ nome, className }) {
       return null
   }
 }
+
+export default IconeSkill

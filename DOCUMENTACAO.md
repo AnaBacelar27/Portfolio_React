@@ -2,93 +2,104 @@
 
 Guia do código do portfólio: como ele está organizado, o que cada parte faz e como mudar o conteúdo. Para rodar o projeto, veja o [README](README.md).
 
-Cada componente e hook também tem um comentário JSDoc no próprio arquivo, com a descrição das props.
+O código foi escrito seguindo o que vimos em aula (Aulas 6, 2 e 3). Cada arquivo tem um comentário no topo do componente explicando o que ele faz.
 
 ## Sumário
 
 1. [Tecnologias](#1-tecnologias)
-2. [Estrutura de pastas](#2-estrutura-de-pastas)
-3. [Como a página é montada](#3-como-a-página-é-montada)
-4. [Conteúdo (`data/conteudo.js`)](#4-conteúdo-dataconteudojs)
-5. [Componentes](#5-componentes)
-6. [Páginas](#6-páginas)
-7. [Hook `useEntrada`](#7-hook-useentrada)
-8. [Animações](#8-animações)
-9. [Estilos e tema](#9-estilos-e-tema)
-10. [Acessibilidade](#10-acessibilidade)
-11. [Receitas: tarefas comuns](#11-receitas-tarefas-comuns)
-12. [Decisões e cuidados](#12-decisões-e-cuidados)
+2. [O jeito da aula](#2-o-jeito-da-aula)
+3. [Estrutura de pastas](#3-estrutura-de-pastas)
+4. [Como a página é montada](#4-como-a-página-é-montada)
+5. [Conteúdo (`data/conteudo.js`)](#5-conteúdo-dataconteudojs)
+6. [Componentes sem estado](#6-componentes-sem-estado)
+7. [Componentes com estado (`useState`)](#7-componentes-com-estado-usestate)
+8. [Trocar de tela sem rotas](#8-trocar-de-tela-sem-rotas)
+9. [Animações](#9-animações)
+10. [Estilos e tema (Tailwind 4)](#10-estilos-e-tema-tailwind-4)
+11. [Acessibilidade](#11-acessibilidade)
+12. [Receitas: tarefas comuns](#12-receitas-tarefas-comuns)
+13. [Decisões e cuidados](#13-decisões-e-cuidados)
 
 ## 1. Tecnologias
 
-| Ferramenta | Para quê |
+| Tecnologia | Para quê |
 | --- | --- |
-| React 19 | componentes, estado (`useState`), efeitos (`useEffect`), refs (`useRef`) |
-| React Router 7 | rotas `/` e `/projetos/:slug`, `Link`, `useParams`, `useLocation`, `Navigate` |
-| Vite | servidor de desenvolvimento e build |
-| Tailwind CSS 3 | todo o estilo, com cores, fontes, animações e a variante `ativo:` próprias |
+| React 19 | componentes, props e `useState` |
+| Vite 8 | servidor de desenvolvimento e build (`npm create vite@latest`) |
+| Tailwind CSS 4 | estilos, instalado com o plugin `@tailwindcss/vite` e `@import "tailwindcss"`, como na Aula 2 |
 | oxlint | verificação do código (`npm run lint`) |
 
-O projeto não tem API nem dependências de execução além de `react`, `react-dom` e `react-router-dom`.
+Só há duas dependências de produção: `react` e `react-dom`. Não há bibliotecas de rotas nem de animação.
 
-## 2. Estrutura de pastas
+## 2. O jeito da aula
+
+| Assunto da aula | Onde aparece no portfólio |
+| --- | --- |
+| Componente = `function Nome()` e `export default Nome` no fim | todos os arquivos `.jsx` |
+| Um componente por arquivo, import com `.jsx` | `import CartaoSkill from './CartaoSkill.jsx'` |
+| Props desestruturadas, só leitura | `function CartaoSkill({ nome, nivel, icone, giro })` |
+| Valor padrão de prop | `TituloSecao({ ..., lado = 'esquerda' })` |
+| Spread de props | `<CartaoSkill key={skill.nome} giro={giro(i)} {...skill} />` e `<svg {...props}>` no `Estrela` |
+| Função passada como prop | `aoAbrirProjeto`, `aoVoltar`, `aoFechar`, `aoMudar` |
+| `map` com `key` (id, não índice) | skills, projetos, peças, contatos |
+| Condicional com `if` antes do return | `Abertura`, `Lightbox` (`return null`) |
+| Condicional com ternário | `App` (Home ou Projeto), `CursorPixel`, logo do Zelo |
+| Mapa de classes completas do Tailwind | `entradas` em `TituloSecao`, `coresSoft` em `Skills` |
+| Eventos `onClick={funcao}` e `onClick={() => f(x)}` | pastas, peças, setas do lightbox |
+| `useState` | `App`, `Projeto`, `Abertura`, `Hero` |
+| Componentes sem estado (stateless) | `Home`, `QuemSou`, `JanelaPaint`, `Skills`, `CartaoSkill`, `Projetos`, `Cta`, `TituloSecao`, `Lightbox`, `Menu`, `Estrela`, `CursorPixel`, `IconeSkill` |
+| Fragment, `{}` com expressões, `className`, `style={{}}` | em todo o JSX |
+
+## 3. Estrutura de pastas
 
 ```
 portfolio/
-├── index.html              página base, fontes do Google e título
-├── tailwind.config.js      cores, fontes, animações e a variante ativo:
-├── vercel.json             fallback de SPA na Vercel
-├── public/
-│   ├── _redirects          fallback de SPA na Netlify
-│   ├── favicon.svg
-│   └── img/                imagens exportadas do Figma
-│       ├── ana-hero.png, cabine.jpg, ana-crianca.png, macbook.png
-│       ├── oxycamp/        logo.png + peças do projeto
-│       ├── seeds/          logo.png + peças do projeto
-│       └── zelo/           logo.png + peças do projeto
+├── index.html              ← tem a <div id="root"> e as fontes do Google
+├── vite.config.js          ← plugins do React e do Tailwind
+├── public/img/             ← imagens exportadas do Figma
 └── src/
-    ├── main.jsx            monta o <App /> em #root
-    ├── App.jsx             rotas
-    ├── index.css           Tailwind + classes de textura e janelas
-    ├── data/
-    │   └── conteudo.js     TODO o texto e a lista de imagens do site
-    ├── hooks/
-    │   └── useEntrada.js   animação de entrada ao rolar
+    ├── main.jsx            ← createRoot(...).render(<StrictMode><App /></StrictMode>)
+    ├── App.jsx             ← estado projetoAberto: decide qual página aparece
+    ├── index.css           ← @import "tailwindcss", tema, animações e classes próprias
+    ├── data/conteudo.js    ← todos os textos, skills e projetos
     ├── pages/
-    │   ├── Home.jsx        página principal
-    │   └── Projeto.jsx     página de cada projeto
+    │   ├── Home.jsx        ← página principal (junta as seções)
+    │   └── Projeto.jsx     ← página de um projeto (estado da peça ampliada)
     └── components/
-        ├── Hero.jsx        topo com título e foto animada
-        ├── Menu.jsx        menu em pílula
-        ├── QuemSou.jsx     colagem de fotos + janela do Paint com a bio
-        ├── Skills.jsx      hard skills e soft skills
-        ├── Projetos.jsx    janela "Recente" com as pastas
-        ├── Cta.jsx         "Vamos construir juntos?" + rodapé
-        ├── TituloSecao.jsx título padrão das seções
-        ├── Lightbox.jsx    peça ampliada em tela cheia
-        ├── IconeSkill.jsx  logos das ferramentas (SVG)
-        ├── Estrela.jsx     estrela decorativa (SVG)
-        └── CursorPixel.jsx cursor em pixel art (SVG)
+        ├── Hero.jsx        ← topo; estado da posição do mouse
+        ├── Menu.jsx
+        ├── Estrela.jsx
+        ├── QuemSou.jsx
+        ├── JanelaPaint.jsx
+        ├── CursorPixel.jsx
+        ├── Skills.jsx
+        ├── CartaoSkill.jsx
+        ├── IconeSkill.jsx
+        ├── Projetos.jsx
+        ├── Cta.jsx
+        ├── TituloSecao.jsx
+        ├── Abertura.jsx    ← abertura do projeto; estado visivel
+        └── Lightbox.jsx
 ```
 
-## 3. Como a página é montada
+## 4. Como a página é montada
 
 ```
-main.jsx
-└── App (BrowserRouter)
-    ├── "/"                → Home
-    │   ├── Hero           (Menu, Estrela)
-    │   ├── QuemSou        (CursorPixel)
-    │   ├── Skills         (TituloSecao, IconeSkill)
-    │   ├── Projetos       (TituloSecao)
-    │   └── Cta
-    ├── "/projetos/:slug"  → Projeto (Abertura, Lightbox)
-    └── "*"                → redireciona para "/"
+index.html → main.jsx → App
+                         ├── Home                      (projetoAberto = null)
+                         │    ├── Hero → Menu, Estrela
+                         │    ├── QuemSou → JanelaPaint, CursorPixel
+                         │    ├── Skills → TituloSecao, CartaoSkill → IconeSkill
+                         │    ├── Projetos → TituloSecao
+                         │    └── Cta
+                         └── Projeto                   (projetoAberto = um projeto)
+                              ├── Abertura
+                              └── Lightbox
 ```
 
-Os componentes não buscam nada de fora: todo o conteúdo vem de `src/data/conteudo.js`. Mudar texto, skills, contatos ou projetos não exige mexer nos componentes.
+Os dados descem por props (de pai para filho). Quando um filho precisa avisar o pai, por exemplo "abriram um projeto", ele chama uma função que recebeu por props.
 
-## 4. Conteúdo (`data/conteudo.js`)
+## 5. Conteúdo (`data/conteudo.js`)
 
 | Export | Formato | Usado em |
 | --- | --- | --- |
@@ -103,7 +114,7 @@ Os componentes não buscam nada de fora: todo o conteúdo vem de `src/data/conte
 
 ```js
 {
-  slug: 'seeds',                       // rota /projetos/seeds e pasta public/img/seeds
+  slug: 'seeds',                       // pasta public/img/seeds e chave do projeto
   nome: 'Seeds',                       // nome na pasta e no título da aba
   fundo: 'bg-seeds',                   // cor de fundo da página
   cartao: 'bg-white text-seeds shadow-lg', // classes dos cartões das seções ('' = sem cartão)
@@ -121,93 +132,90 @@ Os componentes não buscam nada de fora: todo o conteúdo vem de `src/data/conte
 
 O logo de cada projeto precisa estar em `public/img/<slug>/logo.png`.
 
-## 5. Componentes
+## 6. Componentes sem estado
 
-### `Hero`
-Topo da página principal: menu, título "MEU Portfolio 2026" e a foto.
-- O título chega da esquerda e a foto da direita.
-- A foto tem quatro camadas: mancha marrom, foto, estrelas e círculo verde. Cada uma tem uma animação de entrada (ver [Animações](#8-animações)).
-- **Profundidade com o mouse:** `onMouseMove` grava a posição do mouse nas variáveis CSS `--x` e `--y` do elemento, usando um `useRef`. Cada camada usa `camada(forca)`, que transforma essas variáveis em `translate`. Forças diferentes dão a sensação de profundidade, e a mancha usa força negativa para ir no sentido contrário. Como não usa estado, o movimento do mouse não re-renderiza o componente.
-- Com "reduzir movimento" ligado, o efeito do mouse é ignorado.
+Só recebem props e devolvem JSX. Mostram sempre a mesma coisa para as mesmas props.
 
-### `Menu`
-Lista de âncoras (`#intro`, `#skills`…) dentro de uma pílula. A rolagem suave vem do `scroll-behavior: smooth` no `index.css`.
+### `Home({ aoAbrirProjeto })`
+Junta as seções na ordem do protótipo e repassa `aoAbrirProjeto` para `Projetos`.
 
-### `QuemSou`
-- **Colagem:** três imagens posicionadas com `absolute` dentro de uma caixa; chega da esquerda.
-- **Título "QUEM EU SOU":** chega da direita.
-- **`JanelaPaint`:** imita a janela do Paint do Windows 95 (barra de título, menu, ferramentas e paleta). A área de texto tem altura fixa e `overflow-y-auto overscroll-contain`, então a bio rola só ali dentro. No desktop, `md:-mb-72` faz a janela passar por cima da seção de skills, e a seção fica com `z-20` para ficar na frente.
-- **`CursorPixel`:** decoração flutuante (só no desktop).
+### `Menu()`
+Menu em pílula do topo: um `map` em `menu` que vira âncoras `#id`.
 
-### `Skills`
-- **`CartaoSkill`:** botão com o logo. A variante `ativo:` (hover ou foco) endireita o cartão, sobe um pouco e abre a porcentagem e a barra. A largura da barra vem da variável CSS `--nivel`.
-- **Inclinação:** `giro(i)` alterna entre -2,5°, 0° e 2,5°.
-- **Onda:** no desktop, `md:even:mt-10` deixa os cartões pares mais baixos.
-- **Bilhetes de soft skills:** cada um tem uma cor de `coresSoft` e uma "fita" decorativa.
-- **Entrada:** cada lista usa uma `useEntrada` só. Os itens recebem a mesma classe com atrasos diferentes (`animationDelay`), por isso chegam um depois do outro.
+### `QuemSou()` e `JanelaPaint()`
+Colagem de fotos, título "Quem eu sou" e a janela do Paint com a bio. Na bio, cada parágrafo é uma lista; um ternário escolhe entre texto comum e `<strong>` verde (`{ destaque }`). No computador a janela invade a seção de skills (`md:-mb-72`).
 
-### `Projetos`
-Janela no estilo do Finder com uma pasta (SVG) por projeto; cada pasta é um `Link` para `/projetos/:slug`. A janela chega da esquerda.
+### `Skills()` e `CartaoSkill({ nome, nivel, icone, giro })`
+`Skills` faz o `map` em `hardSkills` e passa cada skill com spread (`{...skill}`) mais o `giro` (inclinação). O cartão mostra a porcentagem e a barra com o mouse em cima ou com foco: isso é CSS (variante `ativo:`), não precisa de estado.
 
-### `Cta`
-- Aviso "Achievement Made! The End?" (chega da esquerda).
-- Título "Vamos CONSTRUIR juntos?" (sobe de baixo).
-- Rodapé com os `contatos`. Links `http` abrem em nova aba; o email usa `mailto:`. Os ícones ficam no objeto `icones`, indexado pelo `nome` do contato.
+### `Projetos({ aoAbrirProjeto })`
+Janela "Recente" do Finder com uma pasta por projeto. Cada pasta é um botão: `onClick={() => aoAbrirProjeto(p)}`.
 
-### `TituloSecao`
-Título padrão das seções: palavra pesada em caixa alta e palavra cursiva sobreposta. A palavra cursiva tem `aria-hidden` e é repetida em `sr-only` para o leitor de tela ler o título inteiro. Props: `id`, `forte`, `cursiva`, `className`, `cursivaClassName` e `lado` (de onde chega).
+### `Cta()`
+Aviso "Achievement Made!", título "Vamos construir juntos?" e rodapé com os `contatos`.
 
-### `Lightbox`
-Mostra uma peça em tela cheia. É controlado pelo pai: recebe `pecas`, `indice` (`null` = fechado) e `setIndice`.
-- **Teclado:** Esc fecha; ← e → navegam com `girar`, dando a volta no fim e no início da lista.
-- **Clique:** clicar no fundo fecha; o clique na imagem não fecha (`stopPropagation`).
-- **Enquanto aberto:** trava a rolagem do `body` e põe o foco no botão ×. O `useEffect` desfaz isso quando fecha.
+### `TituloSecao({ id, forte, cursiva, className, cursivaClassName, lado = 'esquerda' })`
+Título com palavra forte e palavra cursiva por cima. `lado` escolhe a classe de entrada num mapa de classes completas (`entradas`).
 
-### `IconeSkill`, `Estrela`, `CursorPixel`
-SVGs feitos em código, sem arquivos de imagem.
-- **`IconeSkill`:** escolhe o logo pelo `nome`; devolve `null` se o nome não existir.
-- **`Estrela`:** repassa as props ao `<svg>`.
-- **`CursorPixel`:** desenha cada caractere da matriz `linhas` como um quadradinho.
+### `Lightbox({ pecas, numero, aoFechar, aoMudar })`
+Peça ampliada em tela cheia. Não guarda estado: quem sabe qual peça está aberta é a página `Projeto`. Se `numero` for `null`, devolve `null` (não aparece). Esc fecha e ← → trocam a peça (`onKeyDown`); clicar fora fecha.
 
-## 6. Páginas
+### `IconeSkill({ nome, className })`, `Estrela(props)`, `CursorPixel({ className })`
+Desenhos em SVG. `IconeSkill` escolhe o logo com `switch`; `Estrela` repassa todas as props com spread; `CursorPixel` transforma um desenho em texto em quadradinhos.
 
-### `Home`
-Junta as seções na ordem do protótipo. Se veio de um projeto com `state.secao` (o botão de voltar manda `{ secao: 'projetos' }`), rola até essa seção; senão, volta ao topo.
+## 7. Componentes com estado (`useState`)
 
-### `Projeto`
-1. Lê o `slug` da URL (`useParams`) e procura o projeto. Se não existir, usa `<Navigate to="/" />`.
-2. Ao abrir, rola para o topo e troca o título da aba do navegador; ao sair, restaura o título.
-3. **`Abertura`:** tela preta com o logo. Some no fim da animação (`onAnimationEnd`) ou com um clique.
-4. **Aside:** botão de voltar, logo, descrição e links para os outros projetos.
-5. **Grade:** as seções ficam numa grade de 12 colunas e cada peça é um botão que abre o `Lightbox`.
-6. **Estado `aberta`:** guarda o índice da peça aberta. `pecas` junta as peças de todas as seções em sequência, por isso o lightbox navega entre seções.
-7. **`key={slug}` no `<main>`:** ao trocar de projeto, a página é recriada e a abertura toca de novo.
+| Componente | Estado | Começa com | Muda quando |
+| --- | --- | --- | --- |
+| `App` | `projetoAberto` | `null` | abre um projeto ou clica em voltar |
+| `Projeto` | `aberta` (número da peça) | `null` | clica numa peça, nas setas, em Esc ou fora |
+| `Abertura` | `visivel` | `true` | a animação termina ou alguém clica |
+| `Hero` | `mouse` (`{ x, y }`) | `{ x: 0, y: 0 }` | o mouse se mexe sobre o topo |
 
-## 7. Hook `useEntrada`
+Exemplo do `Projeto`:
 
-```js
-const [ref, entrada] = useEntrada(lado = 'esquerda', threshold = 0.3)
+```jsx
+const [aberta, setAberta] = useState(null)
+
+function abrirPeca(numero) {
+  setAberta(numero)
+}
+
+function mudarPeca(passo) {
+  setAberta((aberta + passo + pecas.length) % pecas.length)
+}
+
+<Lightbox pecas={pecas} numero={aberta} aoFechar={fecharPeca} aoMudar={mudarPeca} />
 ```
 
-- Cria um `IntersectionObserver` que observa o elemento da `ref`.
-- Antes de aparecer, `entrada` vale `opacity-0`.
-- Quando `threshold` (de 0 a 1) do elemento fica visível, `entrada` vira a classe da animação e o observador é desligado, então a animação toca uma vez só.
+O estado mora no pai (`Projeto`) e o filho (`Lightbox`) só recebe o valor e as funções. Esse padrão aparece no site todo.
 
-| `lado` | Classe | Movimento |
-| --- | --- | --- |
-| `'esquerda'` | `animate-da-esquerda` | da esquerda para a direita |
-| `'direita'` | `animate-da-direita` | da direita para a esquerda |
-| `'baixo'` | `animate-de-baixo` | de baixo para cima |
+## 8. Trocar de tela sem rotas
 
-Regra usada no site: o elemento chega do lado em que está; o que é centralizado sobe de baixo. Títulos usam `threshold` 0,5, e fotos e componentes usam 0,3.
+Em vez de uma biblioteca de rotas, o `App` usa um estado booleano no estilo da Aula 3 ("duas telas com ternário"):
 
-## 8. Animações
+```jsx
+const [projetoAberto, setProjetoAberto] = useState(null)
 
-Todas estão em `tailwind.config.js` (`keyframes` + `animation`) e são usadas como classes `animate-*`.
+return projetoAberto ? (
+  <Projeto key={projetoAberto.slug} projeto={projetoAberto} aoAbrirProjeto={abrirProjeto} aoVoltar={voltar} />
+) : (
+  <Home aoAbrirProjeto={abrirProjeto} />
+)
+```
+
+- `abrirProjeto(projeto)` guarda o projeto, troca o título da aba e volta para o topo.
+- `voltar()` limpa o estado e rola até a seção de projetos.
+- `key={projetoAberto.slug}`: ao ir de um projeto para outro, o React recria a página, então a abertura toca de novo e o lightbox começa fechado.
+
+## 9. Animações
+
+As animações ficam no `index.css`, dentro do `@theme` (variáveis `--animate-*` e `@keyframes`), e são usadas como classes `animate-*`.
 
 | Classe | Onde | Efeito |
 | --- | --- | --- |
-| `animate-da-esquerda` / `-da-direita` / `-de-baixo` | títulos, fotos, componentes | entrada deslizando (via `useEntrada`) |
+| `animate-da-esquerda` / `-da-direita` | título e foto do topo | entrada deslizando ao abrir o site |
+| `entra-esquerda` / `entra-direita` / `entra-baixo` | títulos, fotos e componentes das outras seções | entrada deslizando conforme a página rola |
 | `animate-mancha` | mancha marrom e círculo verde do topo | cresce girando; a mancha passa de círculo para o formato final |
 | `animate-emerge` | foto do topo | sobe de trás da mancha, passa um pouco do ponto e assenta |
 | `animate-estrela` | estrelas do topo | entram crescendo e girando, depois giram devagar sem parar |
@@ -215,13 +223,29 @@ Todas estão em `tailwind.config.js` (`keyframes` + `animation`) e são usadas c
 | `animate-surge` | página de projeto, lightbox | aparece com um leve zoom |
 | `animate-some` / `animate-logo` | abertura do projeto | fundo preto some e o logo surge |
 
-**Por que as entradas usam `translate` e não `transform`:** várias peças já usam `transform`, como a inclinação do Paint, a inclinação dos cartões e o hover que sobe o cartão. Se a entrada animasse `transform`, apagaria esses efeitos. A propriedade `translate` é independente e se soma a eles. Além disso, as entradas usam preenchimento `backwards`: depois que terminam, deixam de agir no elemento.
+**Entrada ao rolar só com CSS:** as classes `entra-*` usam `animation-timeline: view()`. A animação anda conforme o elemento entra na tela, sem JavaScript e sem estado. Em navegadores que ainda não têm esse recurso o elemento simplesmente aparece no lugar.
 
-**Movimento reduzido:** o `index.css` zera a duração de animações e transições quando o sistema pede "reduzir movimento", e o `Hero` ignora o efeito do mouse.
+**Por que as entradas usam `translate` e não `transform`:** várias peças já usam `transform` (inclinação do Paint e dos cartões, hover que sobe o cartão). A propriedade `translate` é independente e se soma a elas.
 
-## 9. Estilos e tema
+**Movimento reduzido:** o `index.css` desliga as animações quando o sistema pede "reduzir movimento", e o `Hero` ignora o mouse.
 
-### Cores (`tailwind.config.js`)
+## 10. Estilos e tema (Tailwind 4)
+
+Como na Aula 2, o Tailwind entra pelo plugin do Vite e uma linha no CSS:
+
+```js
+// vite.config.js
+plugins: [react(), tailwindcss()]
+```
+
+```css
+/* index.css */
+@import "tailwindcss";
+```
+
+### Cores (`@theme` no `index.css`)
+
+Cada `--color-nome` vira classes prontas (`bg-cafe`, `text-cafe`...).
 
 | Nome | Hex | Uso |
 | --- | --- | --- |
@@ -234,16 +258,15 @@ Todas estão em `tailwind.config.js` (`keyframes` + `animation`) e são usadas c
 | `oxy` / `seeds` / `zelo` | #85B2CF / #075056 / #155273 | fundo de cada projeto (cores do Figma) |
 
 ### Fontes
-Carregadas do Google Fonts no `index.html`: `font-display` (Archivo Black), `font-script` (Pinyon Script), `font-serif` (Playfair Display), `font-rounded` (Sniglet, usada na bio), `font-sans` (Inter) e `font-pixel` (VT323, usada no aviso de conquista).
+Carregadas do Google Fonts no `index.html` e declaradas no `@theme`: `font-display` (Archivo Black), `font-script` (Pinyon Script), `font-serif` (Playfair Display), `font-rounded` (Sniglet, usada na bio), `font-sans` (Inter) e `font-pixel` (VT323, usada no aviso de conquista).
 
 ### Variante `ativo:`
-Criada por um plugin no `tailwind.config.js`:
 
-```js
-addVariant('ativo', '.group:is(:hover,:focus-within) &')
+```css
+@custom-variant ativo (.group:is(:hover, :focus-within) &);
 ```
 
-Ela vale quando o mouse está sobre um elemento com a classe `group` ou quando algo dentro dele tem foco. Assim, uma classe só cobre mouse, teclado e toque.
+Funciona como `hover:`, mas vale também com o foco do teclado ou com um toque no celular. Uma classe só cobre os três casos.
 
 ### Classes próprias (`index.css`)
 
@@ -256,7 +279,7 @@ Ela vale quando o mouse está sobre um elemento com a classe `group` ou quando a
 | `.rolagem-95` | barra de rolagem do Windows 95 (Chrome, Edge e Safari) |
 | `.camada` | transição suave das camadas da foto que seguem o mouse |
 
-## 10. Acessibilidade
+## 11. Acessibilidade
 
 - **Estrutura:** HTML semântico (`header`, `main`, `section`, `nav`, `footer`) e cada seção ligada ao seu título por `aria-labelledby`.
 - **Elementos decorativos:** textos duplicados (palavra cursiva dos títulos) e SVGs decorativos têm `aria-hidden`; o texto completo fica em `sr-only`.
@@ -264,9 +287,9 @@ Ela vale quando o mouse está sobre um elemento com a classe `group` ou quando a
 - **Teclado:** tudo funciona pelo teclado, e o hover das skills também abre com foco.
 - **Foco visível:** contorno marrom definido em `:focus-visible`.
 - **Lightbox:** é um `dialog` com `aria-modal`, foco no botão de fechar e Esc para sair.
-- **Movimento reduzido:** respeitado (ver [Animações](#8-animações)).
+- **Movimento reduzido:** respeitado (ver [Animações](#9-animações)).
 
-## 11. Receitas: tarefas comuns
+## 12. Receitas: tarefas comuns
 
 **Adicionar uma hard skill**
 1. Em `conteudo.js`, adicione `{ nome: 'Vue', nivel: 40, icone: 'vue' }` em `hardSkills`.
@@ -278,24 +301,24 @@ Ela vale quando o mouse está sobre um elemento com a classe `group` ou quando a
 
 **Adicionar um projeto**
 1. Crie a pasta `public/img/<slug>/` com `logo.png` e as peças.
-2. Adicione o objeto em `projetos` (formato na [seção 4](#formato-de-um-projeto)).
-3. Se quiser uma cor de fundo nova, crie a cor em `tailwind.config.js` e use em `fundo`.
+2. Adicione o objeto em `projetos` (formato na [seção 5](#formato-de-um-projeto)).
+3. Se quiser uma cor de fundo nova, crie `--color-nome` no `@theme` do `index.css` e use `bg-nome` em `fundo`.
 
-A pasta aparece sozinha na janela "Recente" e a rota `/projetos/<slug>` passa a existir.
+A pasta aparece sozinha na janela "Recente".
 
 **Mudar a bio**
 Edite `bio` em `conteudo.js`. Para destacar um trecho em verde, troque o texto por `{ destaque: 'trecho' }` dentro do parágrafo.
 
 **Animar um novo elemento ao rolar**
 ```jsx
-const [ref, entrada] = useEntrada('direita')
-return <div ref={ref} className={`${entrada} ...`}>...</div>
+<div className="entra-direita ...">...</div>
 ```
 
-## 12. Decisões e cuidados
+## 13. Decisões e cuidados
 
-- **Sem API e sem estado global:** o conteúdo é estático e fica num arquivo só, o que basta para um portfólio.
-- **Estado só onde precisa:** a peça aberta no lightbox, a abertura do projeto e a visibilidade em `useEntrada`. O hover das skills é só CSS (variante `ativo:`), e o efeito do mouse no topo usa `useRef`, sem re-renderizar.
-- **Reinicie o `npm run dev`** ao mudar o `tailwind.config.js`: o servidor não recarrega a configuração sozinho, e variantes e animações novas não aparecem até reiniciar.
-- **Classes completas no código:** o Tailwind só gera classes que aparecem escritas por inteiro nos arquivos. Por isso as classes de projeto (`bg-seeds`…) ficam completas em `conteudo.js`, e não montadas como `` `bg-${slug}` ``.
+- **Sem API e sem estado global:** o conteúdo é estático e fica num arquivo só.
+- **Estado só onde a tela muda:** projeto aberto, peça ampliada, abertura e mouse. O resto é stateless.
+- **O estado mora no pai:** `Lightbox` e `Projetos` não guardam nada; recebem valores e funções por props.
+- **Classes completas no código:** o Tailwind só gera classes escritas por inteiro nos arquivos. Por isso as classes de projeto (`bg-seeds`…) e as de entrada (`entra-esquerda`…) ficam completas, e não montadas como `` `bg-${slug}` ``.
+- **Sem rotas na URL:** as telas trocam pelo estado. O botão "voltar" do navegador sai do site; use a seta ← da página do projeto.
 - **Personagens de terceiros** presentes no Figma (de jogos e animações) ficaram de fora por direitos autorais.
