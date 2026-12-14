@@ -1,3 +1,5 @@
+**Site no ar:** https://portfolio-react-ecru-seven.vercel.app/
+
 # Meu Portfólio 2026 · Ana Beatriz Bacelar
 
 Portfólio pessoal (sem API) feito com **React 19, Vite e Tailwind CSS 4**, a partir do arquivo do Figma **"Tech X - Ana Beatriz Bacelar"** (página *Portfolio*), seguindo as telas e as interações do protótipo.
